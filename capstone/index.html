@@ -71,30 +71,26 @@
     function perspective(fovy,aspect,near,far){ const f=1/Math.tan(fovy/2),nf=1/(near-far); return new Float32Array([f/aspect,0,0,0,0,f,0,0,0,0,(far+near)*nf,-1,0,0,2*far*near*nf,0]); }
     function multiply(a,b){ const o=new Float32Array(16); for(let c=0;c<4;c++)for(let r=0;r<4;r++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s;} return o; }
 
-    function makeSphere(rows = 24, columns = 40) {
-      const vertices = [];
-    function addVertex(row, column) {
-    const lat = Math.PI * row / rows;
-    const long = 2 * Math.PI * column / columns;
-    const x = Math.sin(lat) * Math.cos(long)
-    const y = Math.cos(lat)
-    const z = Math.sin(lat) * Math.sin(long)
-
-    for (let row = 0; row < rows; row++) {
-    for (let column = 0; column < columns; column++) {
-      addVertex(row, column);
-      addVertex(row, column + 1);
-      addVertex(row + 1, column);
-
-      addVertex(row, column + 1);
-      addVertex(row + 1, column + 1);
-      addVertex(row + 1, column);
+    function makeCube() {
+      const p = [
+        [-0.5,-0.5,-0.5],[0.5,-0.5,-0.5],[0.5,0.5,-0.5],[-0.5,0.5,-0.5],
+        [-0.5,-0.5, 0.5],[0.5,-0.5, 0.5],[0.5,0.5, 0.5],[-0.5,0.5, 0.5],
+      ];
+      const faces = [
+        { idx:[4,5,6,7], n:[0,0,1],  c:[0.90,0.35,0.30] },
+        { idx:[1,0,3,2], n:[0,0,-1], c:[0.30,0.65,0.45] },
+        { idx:[5,1,2,6], n:[1,0,0],  c:[0.30,0.50,0.85] },
+        { idx:[0,4,7,3], n:[-1,0,0], c:[0.95,0.80,0.30] },
+        { idx:[7,6,2,3], n:[0,1,0],  c:[0.65,0.40,0.75] },
+        { idx:[0,1,5,4], n:[0,-1,0], c:[0.35,0.75,0.80] },
+      ];
+      const out = [];
+      for (const f of faces) {
+        const [a,b,c,d] = f.idx;
+        for (const i of [a,b,c,a,c,d]) out.push(...p[i], ...f.n, ...f.c);
+      }
+      return new Float32Array(out);
     }
-  }
-    // 
-    return new Float32Array
-    }
-      
 
     const program = createProgram(gl, vertexSource, fragmentSource);
 
