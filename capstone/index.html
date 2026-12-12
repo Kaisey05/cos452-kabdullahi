@@ -71,30 +71,41 @@
     function perspective(fovy,aspect,near,far){ const f=1/Math.tan(fovy/2),nf=1/(near-far); return new Float32Array([f/aspect,0,0,0,0,f,0,0,0,0,(far+near)*nf,-1,0,0,2*far*near*nf,0]); }
     function multiply(a,b){ const o=new Float32Array(16); for(let c=0;c<4;c++)for(let r=0;r<4;r++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s;} return o; }
 
-    function makeCube() {
-      const p = [
-        [-0.5,-0.5,-0.5],[0.5,-0.5,-0.5],[0.5,0.5,-0.5],[-0.5,0.5,-0.5],
-        [-0.5,-0.5, 0.5],[0.5,-0.5, 0.5],[0.5,0.5, 0.5],[-0.5,0.5, 0.5],
-      ];
-      const faces = [
-        { idx:[4,5,6,7], n:[0,0,1],  c:[0.90,0.35,0.30] },
-        { idx:[1,0,3,2], n:[0,0,-1], c:[0.30,0.65,0.45] },
-        { idx:[5,1,2,6], n:[1,0,0],  c:[0.30,0.50,0.85] },
-        { idx:[0,4,7,3], n:[-1,0,0], c:[0.95,0.80,0.30] },
-        { idx:[7,6,2,3], n:[0,1,0],  c:[0.65,0.40,0.75] },
-        { idx:[0,1,5,4], n:[0,-1,0], c:[0.35,0.75,0.80] },
-      ];
-      const out = [];
-      for (const f of faces) {
-        const [a,b,c,d] = f.idx;
-        for (const i of [a,b,c,a,c,d]) out.push(...p[i], ...f.n, ...f.c);
-      }
-      return new Float32Array(out);
+    function makeSphere(rows = 24, columns = 40) {
+      const vertices = [];
+
+    function addVertex(row, column) {
+      const latitude = Math.PI * row / rows;
+      const longitude = 2 * Math.PI * column / columns;
+
+    
+    const x = Math.sin(latitude) * Math.cos(longitude);
+    const y = Math.cos(latitude);
+    const z = Math.sin(latitude) * Math.sin(longitude);
+
+    // Position, outward normal, and RGB color.
+    vertices.push(x, y, z, x, y, z, 1.0, 0.72, 0.22);
+  }
+
+  for (let row = 0; row < rows; row++) {
+    for (let column = 0; column < columns; column++) {
+      addVertex(row, column);
+      addVertex(row, column + 1);
+      addVertex(row + 1, column);
+
+      addVertex(row, column + 1);
+      addVertex(row + 1, column + 1);
+      addVertex(row + 1, column);
     }
+  }
+
+  return new Float32Array(vertices);
+  }
+    
 
     const program = createProgram(gl, vertexSource, fragmentSource);
-
-    const data = makeCube();
+    const data = makeSphere();
+    const vertexCount = data.length / 9;
     const buffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
     gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
@@ -141,8 +152,7 @@
       // seconds from t and the previous frame's timestamp (dt = 0 on the first
       // frame), then scale every per-frame change by it, for example
       // angleY += 0.5 * dt (radians per second).
-      angleY += 0.01;
-
+    
       // TODO(student) (b): poll the held keys here and rotate by a rate times dt.
 
       const dpr = window.devicePixelRatio || 1;
@@ -154,7 +164,7 @@
       const model = multiply(rotationY(angleY), rotationX(angleX));
       const aspect = canvas.width / canvas.height;
       const P = perspective(50 * Math.PI / 180, aspect, 0.1, 100);
-      const Vm = translation(0, 0, -3);
+      const Vm = translation(0, 0, -9);
       const mvp = multiply(multiply(P, Vm), model);
 
       gl.useProgram(program);
@@ -164,7 +174,7 @@
 
       gl.clearColor(0.10, 0.12, 0.16, 1.0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      gl.drawArrays(gl.TRIANGLES, 0, 36);
+      gl.drawArrays(gl.TRIANGLES, 0, vertexCount);
 
       requestAnimationFrame(frame);
     }
