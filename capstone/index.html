@@ -10,6 +10,12 @@
 </head>
 <body>
   <canvas id="gl-canvas"></canvas>
+  <label style="position: absolute; top: 12px; left: 12px; color: white;">
+  Camera target
+  <select id="planet-select">
+    <option value="">System overview</option>
+  </select>
+</label>
   <script>
     const canvas = document.getElementById("gl-canvas");
     const gl = canvas.getContext("webgl2");
@@ -24,6 +30,7 @@
       uniform mat4 u_mvp;
       uniform mat4 u_model;
       out vec3 v_normal;
+      out vec3 v_worldPosition;
       out vec3 v_color;
       void main() {
         gl_Position = u_mvp * vec4(a_position, 1.0);
@@ -79,14 +86,14 @@
     function addVertex(row, column) {
       const latitude = Math.PI * row / rows;
       const longitude = 2 * Math.PI * column / columns;
+      vertices.push(x, y, z, x, y, z, 1.0, 1.0, 1.0);
 
     
     const x = Math.sin(latitude) * Math.cos(longitude);
     const y = Math.cos(latitude);
     const z = Math.sin(latitude) * Math.sin(longitude);
 
-    // Position, outward normal, and RGB color.
-    vertices.push(x, y, z, x, y, z, 1.0, 0.72, 0.22);
+    
   }
 
   for (let row = 0; row < rows; row++) {
@@ -124,7 +131,7 @@
     const uMVP = gl.getUniformLocation(program, "u_mvp");
     const uModel = gl.getUniformLocation(program, "u_model");
     const uLight = gl.getUniformLocation(program, "u_lightDir");
-    const u_bodyColor = gl.getUniformLocation(program, "u_bodyColor")
+    const ubodyColor = gl.getUniformLocation(program, "u_bodyColor")
 
     gl.enable(gl.DEPTH_TEST);
 
@@ -140,7 +147,23 @@
                     ["Neptune", 0.86, 25.0, 0.07, [0.33, 0.50, 0.99]]
                     ].map(([name, radius, orbit, speed, color], index) => 
                     ({name, radius, orbit, speed, color, angle: index * 0.79, x:0, z:0}))
-                    
+    function drawBody(body, viewProjection) {
+    const r = body.radius;
+    const scale = new Float32Array([
+      r, 0, 0, 0,
+      0, r, 0, 0,
+      0, 0, r, 0,
+      0, 0, 0, 1
+    ]);
+    const model = multiply(translation(body.x, 0, body.z), scale);
+    const mvp = multiply(viewProjection, model);
+
+    gl.uniformMatrix4fv(uMVP, false, mvp);
+    gl.uniformMatrix4fv(uModel, false, model);
+    gl.uniform3fv(uBodyColor, body.color);
+    gl.drawArrays(gl.TRIANGLES, 0, vertexCount);
+  }
+
     function frame(t) {
       
       const dpr = window.devicePixelRatio || 1;
