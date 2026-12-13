@@ -128,36 +128,21 @@
 
     gl.enable(gl.DEPTH_TEST);
 
-    // ---- interaction state ----
-    let angleX = 0.4, angleY = 0.6;
-
-    // TODO(student) (b): keyboard control. Record which keys are held: keydown
-    // sets the key to true, keyup sets it to false. Do NOT move the cube in the
-    // handler; the frame loop polls the keys. Listen on window, or add
-    // tabindex="0" to the canvas so it can take keyboard focus, and call
-    // e.preventDefault() for the keys you use so arrow keys and space do not
-    // scroll the page.
-
-    // TODO(student) (c): pointer drag. On pointerdown, start dragging, remember
-    // the pointer position, and call canvas.setPointerCapture(e.pointerId). On
-    // pointermove, while dragging, add the change in x and y (times a small
-    // factor) to angleY and angleX. On pointerup, stop dragging. Add
-    // touch-action: none to the canvas CSS so touch drags do not scroll.
-
-    // TODO(student) (d): pause toggle. Add a checkbox or use the spacebar to
-    // turn the auto-spin below on and off. Pause only the auto-spin, not the
-    // frame loop: keys and drag must still work while paused, and the cube
-    // must not jump when the spin resumes.
-
+    const sun = {radius: 2, color: [1.0, 0.72, 0.22], x: 0, z:0 };
+    // Name of planets, radius, orbit distance, radians per sec, RGB color
+    const planets = [ ["Mercury", 0.35, 3.8, 0.75,  [0.67, 0.63, 0.58]],
+                    ["Venus",   0.62,  5.7, 0.55, [0.98, 0.78, 0.49]],
+                    ["Earth",   0.65,  7.9, 0.42, [0.23, 0.59, 1.00]],
+                    ["Mars",    0.46, 10.1, 0.32, [0.94, 0.39, 0.23]],
+                    ["Jupiter", 1.55, 13.6, 0.20, [0.89, 0.69, 0.54]],
+                    ["Saturn",  1.26, 17.7, 0.15, [0.96, 0.84, 0.58]],
+                    ["Uranus",  0.88, 21.5, 0.10, [0.54, 0.88, 0.91]],
+                    ["Neptune", 0.86, 25.0, 0.07, [0.33, 0.50, 0.99]]
+                    ].map(([name, radius, orbit, speed, color], index) => 
+                    ({name, radius, orbit, speed, color, angle: index * 0.79, x:0, z:0}))
+                    
     function frame(t) {
-      // TODO(student) (a): this spin adds a fixed amount PER FRAME, so it runs
-      // twice as fast on a 120 Hz display as on a 60 Hz one. Compute dt in
-      // seconds from t and the previous frame's timestamp (dt = 0 on the first
-      // frame), then scale every per-frame change by it, for example
-      // angleY += 0.5 * dt (radians per second).
-    
-      // TODO(student) (b): poll the held keys here and rotate by a rate times dt.
-
+      
       const dpr = window.devicePixelRatio || 1;
       const w = Math.round(canvas.clientWidth * dpr);
       const h = Math.round(canvas.clientHeight * dpr);
