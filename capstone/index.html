@@ -183,7 +183,7 @@
 
 
     for (const planet of planets) {
-      planet.angle += planet.speed * dt;
+      planet.angle += 0.3 * dt;
       planet.x = planet.orbit * Math.cos(planet.angle);
       planet.z = planet.orbit * Math.sin(planet.angle);
   }
